@@ -64,6 +64,22 @@ func TestHTTPRequestParsing(t *testing.T) {
 				"\r\n",
 			shouldFail: true,
 		},
+		{
+			name: "Invalid non-numeric content length",
+			requestData: "POST /echo HTTP/1.1\r\n" +
+				"Host: localhost:8080\r\n" +
+				"Content-Length: nope\r\n" +
+				"\r\n",
+			shouldFail: true,
+		},
+		{
+			name: "Invalid negative content length",
+			requestData: "POST /echo HTTP/1.1\r\n" +
+				"Host: localhost:8080\r\n" +
+				"Content-Length: -5\r\n" +
+				"\r\n",
+			shouldFail: true,
+		},
 	}
 
 	for _, tt := range tests {
