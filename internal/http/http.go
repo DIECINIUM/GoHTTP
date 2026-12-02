@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -78,9 +79,13 @@ func ParseRequestWithConfig(conn net.Conn, maxBodySize int) (*Request, error) {
 
 	// Parse body if Content-Length is present
 	if contentLength, exists := req.Headers["content-length"]; exists {
-		// Parse content length
-		var length int
-		fmt.Sscanf(contentLength, "%d", &length)
+		length, err := strconv.Atoi(contentLength)
+		if err != nil {
+			return nil, fmt.Errorf("invalid content-length header: %q", contentLength)
+		}
+		if length < 0 {
+			return nil, fmt.Errorf("invalid content-length header: %q", contentLength)
+		}
 
 		if length > maxBodySize {
 			return nil, fmt.Errorf("request body too large: %d bytes (max: %d)", length, maxBodySize)
